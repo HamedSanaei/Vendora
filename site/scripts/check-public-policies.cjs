@@ -38,7 +38,12 @@ async function main() {
     browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROMIUM_CHANNEL });
     const page = await browser.newPage({ javaScriptEnabled: false });
     const authPage = await browser.newPage({ viewport: { width: 390, height: 900 } });
-    await authPage.route('**/api/**', route => route.fulfill({ json: [] }));
+    await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await authPage.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.pathname.startsWith('/api/')) return route.fulfill({ json: [] });
+      return url.origin === origin ? route.continue() : route.abort();
+    });
     page.setDefaultTimeout(10000);
     authPage.setDefaultTimeout(10000);
     for (const [locale, dir, heading] of [['fa', 'rtl', 'قوانین و مقررات خرید'], ['en', 'ltr', 'Terms of purchase']]) {
