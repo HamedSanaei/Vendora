@@ -13,7 +13,6 @@ export interface StoreProfile {
   email?: string | null;
   addressFa?: string | null;
   addressEn?: string | null;
-  postalCode?: string | null;
   hoursFa?: string | null;
   hoursEn?: string | null;
   socialProfiles?: string | null;

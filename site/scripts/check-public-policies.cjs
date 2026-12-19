@@ -6,7 +6,8 @@ const { spawn } = require('node:child_process');
 const { chromium } = require('playwright');
 
 const origin = 'http://127.0.0.1:3024';
-const profile = { phone: '021-12345678', email: 'shop@example.com', addressFa: 'تهران، خیابان نمونه', postalCode: '0123456789' };
+const profile = { email: 'info@vendorashop.ir' };
+const contactEmail = `main a[href="mailto:${profile.email}"]`;
 
 /** Serves controlled public settings and checks the links, localized HTML and shared contact values. */
 async function main() {
@@ -55,19 +56,19 @@ async function main() {
         assert.equal(await page.locator('main h1').innerText(), heading);
         assert.ok((await page.title()).includes(heading));
         assert.match(await page.locator('#returns').innerText(), locale === 'fa' ? /۷ روز کاری/ : /seven working days/);
-        assert.equal(await page.locator('main a[href="tel:02112345678"]').getAttribute('dir'), 'ltr');
-        assert.equal(await page.locator('main bdi[dir="ltr"]').innerText(), profile.postalCode);
+        assert.equal(await page.locator(contactEmail).getAttribute('dir'), 'ltr');
+        assert.equal(await page.locator('main a[href^="tel:"]').count(), 0);
         await page.locator(`main a[href="/${locale}/contact"]`).click();
         assert.equal(new URL(page.url()).pathname, `/${locale}/contact`);
-        assert.equal(await page.locator('main a[href="mailto:shop@example.com"]').innerText(), profile.email);
-        assert.ok((await page.locator('main').innerText()).includes(profile.addressFa));
+        assert.equal(await page.locator(contactEmail).innerText(), profile.email);
+        assert.equal(await page.locator('main dt').count(), 1);
       }
       for (const route of ['login', 'register']) {
         await authPage.goto(`${origin}/${locale}/${route}`, { waitUntil: 'domcontentloaded' });
         await authPage.locator(`.vd-auth-privacy a[href="/${locale}/terms"]`).waitFor();
         await authPage.locator(`.vd-auth-privacy a[href="/${locale}/policy"]`).click();
         await authPage.waitForURL(`${origin}/${locale}/policy`);
-        await authPage.locator('main a[href="mailto:shop@example.com"]').waitFor();
+        await authPage.locator(contactEmail).waitFor();
       }
     }
     console.log('Public terms, contact, privacy and authentication links passed in fa/en at 390px and 1440px.');

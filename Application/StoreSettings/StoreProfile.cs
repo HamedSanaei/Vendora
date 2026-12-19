@@ -19,8 +19,6 @@ public sealed record StoreProfile
     public string? Email { get; init; }
     public string? AddressFa { get; init; }
     public string? AddressEn { get; init; }
-    /// <summary>Public ten-digit postal code of the store's business address.</summary>
-    public string? PostalCode { get; init; }
     public string? HoursFa { get; init; }
     public string? HoursEn { get; init; }
     public string? SocialProfiles { get; init; }

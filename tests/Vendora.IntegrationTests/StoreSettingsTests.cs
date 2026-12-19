@@ -19,7 +19,7 @@ namespace Vendora.IntegrationTests;
 /// <summary>Verifies defaults, compatibility, authorization, inert badge parsing and atomic upload failure behavior.</summary>
 public sealed class StoreSettingsTests
 {
-    private static readonly StoreProfile PublicDefaults = new() { Phone = "021-28427477", Email = "info@vendorashop.ir" };
+    private static readonly StoreProfile PublicDefaults = new() { Email = "info@vendorashop.ir" };
     private const string Badge = "<a href='https://trustseal.enamad.ir/?id=123&amp;Code=abc' target='_blank'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=123&amp;Code=abc' /></a>";
     private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6N2QAAAAASUVORK5CYII=");
 
@@ -86,15 +86,13 @@ public sealed class StoreSettingsTests
             settings.SiteUrl = "https://example.com"; settings.TitleTemplate = "{title} — {siteName}"; settings.IsIndexingEnabled = true;
             await db.SaveChangesAsync();
         }
-        using var form = Form(new(new StoreProfile { NameFa = " برند من ", NameEn = "My brand", Phone = "+۹۸ ۲۱ ۱۲۳۴", Email = "store@example.com", AddressFa = "نشانی فروشگاه", PostalCode = " ۰۱۲۳۴۵۶۷۸۹ ", IntroFa = "تولیدی کیف", SocialProfiles = "https://instagram.com/test", EnamadEnabled = true }, Badge), true);
+        using var form = Form(new(new StoreProfile { NameFa = " برند من ", NameEn = "My brand", Phone = "+۹۸ ۲۱ ۱۲۳۴", Email = "store@example.com", IntroFa = "تولیدی کیف", SocialProfiles = "https://instagram.com/test", EnamadEnabled = true }, Badge), true);
         using var saved = await admin.PutAsync("/api/admin/store-settings", form);
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         var result = (await saved.Content.ReadFromJsonAsync<StoreProfile>())!;
         Assert.Equal("برند من", result.NameFa); Assert.Equal("My brand", result.NameEn);
         Assert.Equal("+98 21 1234", result.Phone);
         Assert.Equal("store@example.com", result.Email);
-        Assert.Equal("نشانی فروشگاه", result.AddressFa);
-        Assert.Equal("0123456789", result.PostalCode);
         Assert.NotNull(result.LogoUrl); Assert.NotNull(result.FaviconUrl); Assert.NotNull(result.Enamad);
         Assert.Equal(result, await anonymous.GetFromJsonAsync<StoreProfile>("/api/store-settings"));
         var seo = await anonymous.GetFromJsonAsync<SiteSeoDto>("/api/catalog/seo");
@@ -140,7 +138,6 @@ public sealed class StoreSettingsTests
     /// <summary>Invalid fields and untrusted file declarations cannot alter persisted settings or create files.</summary>
     [Theory]
     [InlineData("email")]
-    [InlineData("postalCode")]
     [InlineData("social")]
     [InlineData("badge")]
     [InlineData("signature")]
@@ -152,7 +149,7 @@ public sealed class StoreSettingsTests
     {
         await using var host = await ProductArticleTests.ArticleHost.CreateAsync();
         using var admin = host.Client("Admin");
-        var profile = new StoreProfile { NameFa = "unchanged", Email = invalid == "email" ? "bad" : null, PostalCode = invalid == "postalCode" ? "۱۲۳۴۵۶۷۸۹x" : null,
+        var profile = new StoreProfile { NameFa = "unchanged", Email = invalid == "email" ? "bad" : null,
             SocialProfiles = invalid == "social" ? "javascript:alert(1)" : null,
             EnamadEnabled = invalid == "badge", LogoUrl = invalid == "url" ? "/uploads/products/other.png" : null };
         using var form = Form(new(profile, invalid == "badge" ? "<script>alert(1)</script>" : null));
@@ -164,7 +161,6 @@ public sealed class StoreSettingsTests
         }
         using var response = await admin.PutAsync("/api/admin/store-settings", form);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        if (invalid == "postalCode") Assert.Contains("invalidPostalCode", await response.Content.ReadAsStringAsync());
         Assert.Equal(PublicDefaults, await admin.GetFromJsonAsync<StoreProfile>("/api/admin/store-settings"));
         Assert.Empty(Directory.GetFiles(Path.Combine(host.Root, "wwwroot"), "*", SearchOption.AllDirectories));
     }

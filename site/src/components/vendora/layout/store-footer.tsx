@@ -32,7 +32,7 @@ export function StoreFooter() {
   const brand = storePresentation(profile, locale);
   const legal = legalCopy[locale];
   const showEnamad = Boolean(profile.enamadEnabled && profile.enamad);
-  const expanded = Boolean(profile.logoUrl || profile.nameFa || profile.nameEn || profile.taglineFa || profile.taglineEn || profile.introFa || profile.introEn || profile.phone || profile.email || profile.addressFa || profile.addressEn || profile.postalCode || brand.hours || profile.socialProfiles || profile.enamadEnabled || profile.copyrightFa || profile.copyrightEn);
+  const expanded = Boolean(profile.logoUrl || profile.nameFa || profile.nameEn || profile.taglineFa || profile.taglineEn || profile.introFa || profile.introEn || profile.phone || profile.email || profile.addressFa || profile.addressEn || brand.hours || profile.socialProfiles || profile.enamadEnabled || profile.copyrightFa || profile.copyrightEn);
   return (
     <footer className="mt-[40px] min-h-[120px] bg-surface-soft md:mt-[50px] lg:mt-[72px]">
       <div className="vd-container py-[16px] md:py-14">
