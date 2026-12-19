@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useLoginUserMutation } from "@/redux/features/auth/authApi";
 import { userLoggedIn } from "@/redux/features/auth/authSlice";
 import { withLocalePath } from "@/lib/locale-path";
+import { legalCopy } from "@/lib/vendora/legal-copy";
 import type { Locale } from "@/lib/vendora/types";
 import { type AuthAccount, type PhoneAuthAdapter } from "@/lib/auth/auth-adapter";
 import { notifySuccess } from "@/utils/toast";
@@ -247,7 +248,12 @@ export function LoginCard({ locale, returnTo, phoneAdapter, intent = "login" }: 
           {googleAvailable ? <><div className="mb-[-4px] mt-5 flex items-center gap-7 text-sm font-medium text-vd-muted"><span className="h-px flex-1 bg-vd-line" />{isFa ? "یا" : "or"}<span className="h-px flex-1 bg-vd-line" /></div><GoogleIdentityButton locale={locale} onCredential={handleGoogle} />{googleLoading ? <p role="status" className="mt-2 text-center text-sm leading-7 text-vd-muted">{isFa ? "در حال ورود…" : "Signing in…"}</p> : null}</> : null}
           {mode === "phone" ? <p className="vd-auth-account-notice rounded-control bg-surface-soft p-[16px] text-[13px] font-medium leading-6 text-vd-muted">{copy.accountNotice}</p> : null}
           <p className="vd-auth-alternate flex flex-wrap items-center justify-center gap-x-2 text-sm font-medium leading-7 text-vd-muted">{registering ? copy.registered : isFa ? "حساب ندارید؟" : "Don't have an account?"}<Link href={alternateHref} className="vd-focus inline-flex min-h-11 items-center rounded-sm font-bold text-jade">{registering ? copy.signIn : isFa ? "ثبت‌نام کنید" : "Create one"}</Link></p>
-          <p className="vd-auth-privacy">{copy.privacy}</p>
+          <p className="vd-auth-privacy">
+            {copy.legalIntro}{" "}
+            <Link className="vd-focus font-semibold text-jade underline underline-offset-4" href={withLocalePath("/terms", locale)}>{legalCopy[locale].termsTitle}</Link>
+            {isFa ? " و " : " and "}
+            <Link className="vd-focus font-semibold text-jade underline underline-offset-4" href={withLocalePath("/policy", locale)}>{legalCopy[locale].privacyTitle}</Link>
+          </p>
         </div>
         <LoginBenefits locale={locale} checkout={checkout} wordmark={storeProfile.logoUrl ? <Image unoptimized width={240} height={64} className="h-16 max-w-full object-contain" src={resolveApiImageUrl(storeProfile.logoUrl)} alt={brand.name} /> : brand.wordmark} />
       </div>

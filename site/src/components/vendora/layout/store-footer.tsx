@@ -9,6 +9,8 @@ import { resolveApiImageUrl } from '@/lib/http';
 import type { Locale } from "@/lib/vendora/types";
 import { getLocaleFromPathname, withLocalePath } from "@/lib/locale-path";
 import { BagArtwork } from "@/components/vendora/product/bag-artwork";
+import { legalCopy } from "@/lib/vendora/legal-copy";
+import { StoreContactDetails } from "./store-contact-details";
 
 const officialEnamadHref = "https://trustseal.enamad.ir/?id=8506458&Code=qJ9ggHzmYAAUK8yioOtT0K1QaKKuOf7s";
 const officialEnamadImageUrl = "https://trustseal.enamad.ir/logo.aspx?id=8506458&Code=qJ9ggHzmYAAUK8yioOtT0K1QaKKuOf7s";
@@ -28,8 +30,9 @@ export function StoreFooter() {
   const t = useBrandCopy(locale);
   const profile = useStoreSettings();
   const brand = storePresentation(profile, locale);
+  const legal = legalCopy[locale];
   const showEnamad = Boolean(profile.enamadEnabled && profile.enamad);
-  const expanded = Boolean(profile.logoUrl || profile.nameFa || profile.nameEn || profile.taglineFa || profile.taglineEn || profile.introFa || profile.introEn || profile.phone || profile.email || brand.address || brand.hours || profile.socialProfiles || profile.enamadEnabled || profile.copyrightFa || profile.copyrightEn);
+  const expanded = Boolean(profile.logoUrl || profile.nameFa || profile.nameEn || profile.taglineFa || profile.taglineEn || profile.introFa || profile.introEn || profile.phone || profile.email || profile.addressFa || profile.addressEn || profile.postalCode || brand.hours || profile.socialProfiles || profile.enamadEnabled || profile.copyrightFa || profile.copyrightEn);
   return (
     <footer className="mt-[40px] min-h-[120px] bg-surface-soft md:mt-[50px] lg:mt-[72px]">
       <div className="vd-container py-[16px] md:py-14">
@@ -38,10 +41,7 @@ export function StoreFooter() {
             {profile.logoUrl ? <Image unoptimized width={180} height={48} src={resolveApiImageUrl(profile.logoUrl)} alt={brand.name} className="mx-auto h-12 max-w-[180px] object-contain md:mx-0" /> : <p className="break-words text-center text-[22px] font-extrabold tracking-tight text-ink md:text-start md:text-3xl">{brand.wordmark}</p>}
             <p className={`${expanded ? '' : 'hidden md:block'} mt-2 text-sm font-medium text-vd-muted`}>{brand.intro || t.footer.tagline}</p>
             {expanded && <div className="mt-4 space-y-2 text-sm leading-7 text-vd-muted">
-              {profile.phone && <p><a className="vd-focus" dir="ltr" href={`tel:${profile.phone.replace(/[^+0-9]/g, '')}`}>{profile.phone}</a></p>}
-              {profile.email && <p><a className="vd-focus break-all" dir="ltr" href={`mailto:${profile.email}`}>{profile.email}</a></p>}
-              {brand.address && <address className="whitespace-pre-line not-italic">{brand.address}</address>}
-              {brand.hours && <p>{brand.hours}</p>}
+              <StoreContactDetails profile={profile} locale={locale} className="space-y-2" />
               {profile.socialProfiles && <nav aria-label={locale === 'fa' ? 'شبکه‌های اجتماعی' : 'Social profiles'} className="flex flex-wrap gap-3">{profile.socialProfiles.split('\n').filter(Boolean).map(url => <a className="vd-focus break-all text-jade" key={url} href={url} target="_blank" rel="noopener noreferrer" dir="ltr">{socialLabel(url)}</a>)}</nav>}
             </div>}
             <div className="mt-6 hidden gap-2 md:flex" aria-hidden>
@@ -76,7 +76,11 @@ export function StoreFooter() {
             <TabaPaySeal locale={locale} />
           </div>
         </div>
-        <p className="mt-[2px] text-center text-[12px] text-vd-muted md:hidden">{t.footer.columns.map(c=>c.title).join(" · ")}</p>
+        <nav aria-label={legal.linksLabel} className="mt-3 flex flex-wrap justify-center gap-x-5 md:justify-start">
+          {([['/contact', legal.contact], ['/terms', legal.termsTitle], ['/policy', legal.privacyTitle]] as const).map(([path, label]) => (
+            <Link key={path} href={withLocalePath(path, locale)} className="vd-focus inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-jade underline underline-offset-4">{label}</Link>
+          ))}
+        </nav>
         <hr className="mt-[4px] border-vd-line md:mt-10" />
         <div className="mt-[4px] flex flex-col items-center justify-between gap-2 md:mt-5 md:flex-row">
           <p className="vd-text-caption text-vd-muted">{t.footer.copyright}</p>

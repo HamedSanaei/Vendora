@@ -1,5 +1,6 @@
 using System.Net.Mail;
 using System.Text.Json;
+using Application.Auth;
 using Application.Interfaces;
 using Application.Slideshow;
 using Domain.Entities;
@@ -12,6 +13,9 @@ namespace Application.StoreSettings;
 /// <summary>Reads and atomically saves presentation settings without changing technical SEO configuration.</summary>
 public static class StoreSettingsUseCases
 {
+    private const string DefaultPublicPhone = "021-28427477";
+    private const string DefaultPublicEmail = "info@vendorashop.ir";
+
     /// <summary>Requests the public presentation overrides without mutating default state.</summary>
     public sealed record Query : IRequest<StoreProfile>;
     /// <summary>Replaces presentation overrides and optionally uploads new logo/icon files.</summary>
@@ -28,7 +32,9 @@ public static class StoreSettingsUseCases
         var social = (settings.SocialProfiles ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Where(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http" && uri.UserInfo.Length == 0);
         return profile with { ShowSeedData = !settings.HideSeedData, NameFa = settings.SiteName == "وندورا" ? null : settings.SiteName,
-            LogoUrl = settings.LogoUrl, SocialProfiles = string.IsNullOrWhiteSpace(settings.SocialProfiles) ? null : string.Join('\n', social) };
+            LogoUrl = settings.LogoUrl, SocialProfiles = string.IsNullOrWhiteSpace(settings.SocialProfiles) ? null : string.Join('\n', social),
+            Phone = string.IsNullOrWhiteSpace(profile.Phone) ? DefaultPublicPhone : profile.Phone,
+            Email = string.IsNullOrWhiteSpace(profile.Email) ? DefaultPublicEmail : profile.Email };
     }
 
     /// <summary>Reads the singleton without persisting defaults on a public request.</summary>
@@ -61,6 +67,9 @@ public static class StoreSettingsUseCases
             if (!string.IsNullOrWhiteSpace(input.Email) && (!MailAddress.TryCreate(input.Email.Trim(), out var email) || email.Address != input.Email.Trim())) errors["email"] = "invalidEmail";
             string? phone = input.Phone is null ? null : string.Concat(input.Phone.Select(c => c is >= '۰' and <= '۹' ? (char)('0' + c - '۰') : c is >= '٠' and <= '٩' ? (char)('0' + c - '٠') : c));
             if (!string.IsNullOrWhiteSpace(phone) && (phone.Length > 40 || !phone.Any(char.IsAsciiDigit) || phone.Any(c => !char.IsAsciiDigit(c) && !"+()- .".Contains(c)))) errors["phone"] = "invalidPhone";
+            string postalCode = CustomerProfile.NormalizeDigits(input.PostalCode);
+            if (postalCode.Length != 0 && (postalCode.Length != 10 || !postalCode.All(char.IsAsciiDigit)))
+                errors["postalCode"] = "invalidPostalCode";
             if (input.NameFa?.Length > 150) errors["nameFa"] = "tooLong";
             if (input.NameEn?.Length > 150) errors["nameEn"] = "tooLong";
             if (input.HomeTitleFa?.Length > 150) errors["homeTitleFa"] = "tooLong";
@@ -80,7 +89,7 @@ public static class StoreSettingsUseCases
                 || await SlideshowValidation.ValidateImageAsync(request.Favicon, cancellationToken) is not null)) errors["favicon"] = "invalidPng";
             if (errors.Count != 0) return new(Errors: errors);
 
-            var normalized = input with { Enamad = badge, Phone = phone };
+            var normalized = input with { Enamad = badge, Phone = phone, PostalCode = postalCode };
             foreach (var property in text)
             {
                 string? value = ((string?)property.GetValue(normalized))?.Trim();

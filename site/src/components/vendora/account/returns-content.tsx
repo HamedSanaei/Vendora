@@ -120,7 +120,7 @@ export function ReturnsListContent({ locale }: { locale: Locale }) {
         <h2 className="text-lg font-bold text-vd-info">{t.account.returns.guideTitle}</h2>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-ink">{t.account.returns.guideBody}</p>
         <div className="mt-5">
-          <VendoraButton href={withLocalePath("/policy", locale)} variant="outline" size="lg" className="bg-white!">
+          <VendoraButton href={withLocalePath("/terms#returns", locale)} variant="outline" size="lg" className="bg-white!">
             {t.account.returns.guideCta}
           </VendoraButton>
         </div>

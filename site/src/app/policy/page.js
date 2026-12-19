@@ -1,30 +1,15 @@
-import { staticPageMetadata } from "@/lib/catalog.server";
 import Footer from "@layout/footer";
 import Header from "@layout/header";
-import Wrapper from "@layout/wrapper";
-import SectionTop from "@components/terms-policy/section-top-bar";
-import PolicyArea from "@components/terms-policy/policy-area";
+import { StoreLegalPage } from "@/components/vendora/layout/store-legal-page";
+import { getServerLocale } from "@/lib/vendora/server-locale";
 
-/** Shared site title and launch policy for this public page. */
-export async function generateMetadata() { return staticPageMetadata("حریم خصوصی","Privacy policy","/policy"); }
-
-export default function Policy() {
+export default async function Policy() {
+  const locale = await getServerLocale();
   return (
-    <Wrapper>
+    <>
       <Header style_2={true} />
-      <SectionTop
-        title="Privacy Policy"
-        subtitle={
-          <>
-            Your privacy is important to us. It is Harry’s policy to respect
-            your privacy regarding <br /> any information we may collect from
-            you across our website, https:// Harry.com, <br /> and other sites
-            we own and operate.
-          </>
-        }
-      />
-      <PolicyArea />
+      <StoreLegalPage locale={locale} page="privacy" />
       <Footer />
-    </Wrapper>
+    </>
   );
 }

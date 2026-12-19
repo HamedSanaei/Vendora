@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { CreditCardIcon, PinIcon, TruckIcon, WarningIcon } from "@/components/vendora/icons";
 import { VendoraButton } from "@/components/vendora/ui/button";
 import { formatPrice } from "@/lib/vendora/format";
+import { withLocalePath } from "@/lib/locale-path";
+import { legalCopy } from "@/lib/vendora/legal-copy";
 import type { Locale } from "@/lib/vendora/types";
 import type {
   CheckoutComponentSize,
@@ -191,7 +193,10 @@ export function PaymentSummary({ locale, totals, shippingMethodTitle, provider, 
             ? (isFa ? "کرایه حمل به مبلغ آنلاین اضافه نمی‌شود." : "Delivery charges are not included in the online total.")
             : (isFa ? "پس از ثبت سفارش، مرحلهٔ انتقال نمایش داده می‌شود." : "A payment handoff state appears after the order is created.")}
       </p>
-      <VendoraButton type="button" size="lg" className="mt-5 w-full" disabled={disabled} onClick={onSubmit}>
+      <Link href={withLocalePath("/terms", locale)} target="_blank" rel="noopener" className="vd-focus mt-2 inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-jade underline underline-offset-4">
+        {legalCopy[locale].checkoutTerms}
+      </Link>
+      <VendoraButton type="button" size="lg" className="mt-3 w-full" disabled={disabled} onClick={onSubmit}>
         {phase === "submitting"
           ? (isFa ? "در حال ایجاد سفارش…" : "Creating order…")
           : phase === "redirecting"
