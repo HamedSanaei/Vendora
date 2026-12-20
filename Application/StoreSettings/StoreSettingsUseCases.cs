@@ -12,7 +12,10 @@ namespace Application.StoreSettings;
 /// <summary>Reads and atomically saves presentation settings without changing technical SEO configuration.</summary>
 public static class StoreSettingsUseCases
 {
-    private const string DefaultPublicEmail = "info@vendorashop.ir";
+    private const string DefaultPublicPhone = "09157320887";
+    private const string DefaultPublicEmail = "hamedsan76@gmail.com";
+    private const string DefaultPublicHoursFa = "08:00 الی 14:00";
+    private const string DefaultPublicHoursEn = "08:00 to 14:00";
 
     /// <summary>Requests the public presentation overrides without mutating default state.</summary>
     public sealed record Query : IRequest<StoreProfile>;
@@ -31,7 +34,10 @@ public static class StoreSettingsUseCases
             .Where(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http" && uri.UserInfo.Length == 0);
         return profile with { ShowSeedData = !settings.HideSeedData, NameFa = settings.SiteName == "وندورا" ? null : settings.SiteName,
             LogoUrl = settings.LogoUrl, SocialProfiles = string.IsNullOrWhiteSpace(settings.SocialProfiles) ? null : string.Join('\n', social),
-            Email = string.IsNullOrWhiteSpace(profile.Email) ? DefaultPublicEmail : profile.Email };
+            Phone = string.IsNullOrWhiteSpace(profile.Phone) ? DefaultPublicPhone : profile.Phone,
+            Email = string.IsNullOrWhiteSpace(profile.Email) ? DefaultPublicEmail : profile.Email,
+            HoursFa = string.IsNullOrWhiteSpace(profile.HoursFa) ? DefaultPublicHoursFa : profile.HoursFa,
+            HoursEn = string.IsNullOrWhiteSpace(profile.HoursEn) ? DefaultPublicHoursEn : profile.HoursEn };
     }
 
     /// <summary>Reads the singleton without persisting defaults on a public request.</summary>

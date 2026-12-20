@@ -6,8 +6,9 @@ const { spawn } = require('node:child_process');
 const { chromium } = require('playwright');
 
 const origin = 'http://127.0.0.1:3024';
-const profile = { email: 'info@vendorashop.ir' };
+const profile = { phone: '09157320887', email: 'hamedsan76@gmail.com', hoursFa: '08:00 الی 14:00', hoursEn: '08:00 to 14:00' };
 const contactEmail = `main a[href="mailto:${profile.email}"]`;
+const phoneLink = `a[href="tel:${profile.phone}"]`;
 
 /** Serves controlled public settings and checks the links, localized HTML and shared contact values. */
 async function main() {
@@ -47,6 +48,7 @@ async function main() {
     page.setDefaultTimeout(10000);
     authPage.setDefaultTimeout(10000);
     for (const [locale, dir, heading] of [['fa', 'rtl', 'قوانین و مقررات خرید'], ['en', 'ltr', 'Terms of purchase']]) {
+      const hours = locale === 'fa' ? profile.hoursFa : profile.hoursEn;
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(`${origin}/${locale}`, { waitUntil: 'domcontentloaded' });
@@ -55,6 +57,8 @@ async function main() {
         const contact = footer.locator(`a[href="/${locale}/contact"]`).filter({ hasText: locale === 'fa' ? 'تماس با ما' : 'Contact us' });
         assert.ok(await terms.isVisible());
         assert.ok(await contact.isVisible());
+        assert.equal(await footer.locator(phoneLink).innerText(), profile.phone);
+        assert.ok(await footer.getByText(hours, { exact: true }).isVisible());
         await terms.click();
         assert.equal(new URL(page.url()).pathname, `/${locale}/terms`);
         assert.equal(await page.locator('html').getAttribute('dir'), dir);
@@ -62,11 +66,13 @@ async function main() {
         assert.ok((await page.title()).includes(heading));
         assert.match(await page.locator('#returns').innerText(), locale === 'fa' ? /۷ روز کاری/ : /seven working days/);
         assert.equal(await page.locator(contactEmail).getAttribute('dir'), 'ltr');
-        assert.equal(await page.locator('main a[href^="tel:"]').count(), 0);
+        assert.equal(await page.locator(`main ${phoneLink}`).getAttribute('dir'), 'ltr');
+        assert.ok(await page.locator('main').getByText(hours, { exact: true }).isVisible());
         await page.locator(`main a[href="/${locale}/contact"]`).click();
         assert.equal(new URL(page.url()).pathname, `/${locale}/contact`);
         assert.equal(await page.locator(contactEmail).innerText(), profile.email);
-        assert.equal(await page.locator('main dt').count(), 1);
+        assert.equal(await page.locator(`main ${phoneLink}`).innerText(), profile.phone);
+        assert.ok(await page.locator('main').getByText(hours, { exact: true }).isVisible());
       }
       for (const route of ['login', 'register']) {
         await authPage.goto(`${origin}/${locale}/${route}`, { waitUntil: 'domcontentloaded' });
@@ -74,6 +80,7 @@ async function main() {
         await authPage.locator(`.vd-auth-privacy a[href="/${locale}/policy"]`).click();
         await authPage.waitForURL(`${origin}/${locale}/policy`);
         await authPage.locator(contactEmail).waitFor();
+        await authPage.locator('main').getByText(hours, { exact: true }).waitFor();
       }
     }
     console.log('Public terms, contact, privacy and authentication links passed in fa/en at 390px and 1440px.');

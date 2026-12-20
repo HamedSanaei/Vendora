@@ -19,7 +19,10 @@ namespace Vendora.IntegrationTests;
 /// <summary>Verifies defaults, compatibility, authorization, inert badge parsing and atomic upload failure behavior.</summary>
 public sealed class StoreSettingsTests
 {
-    private static readonly StoreProfile PublicDefaults = new() { Email = "info@vendorashop.ir" };
+    private static readonly StoreProfile PublicDefaults = new()
+    {
+        Phone = "09157320887", Email = "hamedsan76@gmail.com", HoursFa = "08:00 الی 14:00", HoursEn = "08:00 to 14:00"
+    };
     private const string Badge = "<a href='https://trustseal.enamad.ir/?id=123&amp;Code=abc' target='_blank'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=123&amp;Code=abc' /></a>";
     private static readonly byte[] Png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6N2QAAAAASUVORK5CYII=");
 
